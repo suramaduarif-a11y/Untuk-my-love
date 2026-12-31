@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027</title>
+  <style>
+    :root {
+      --bg: #fff7d6;
+      --card: #fffdf5;
+      --accent: #f3cf6b;
+      --accent-dark: #d9a72b;
+      --text: #3d3116;
+      --muted: #7a6842;
+    }
+
+    * { box-sizing: border-box; font-family: "Poppins", system-ui, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 20%, #fffbe8 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, #f9e8a8 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      top: -40px;
+      font-size: 18px;
+      opacity: 0.75;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      border: 1.5px solid #e8cb7c;
+      background: rgba(255, 253, 245, 0.95);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(166, 126, 28, 0.14);
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 2px solid #f2dc9b;
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(166, 126, 28, 0.14);
+    }
+
+    .screen.active { display: block; animation: pop 0.35s ease; }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .sticker { font-size: 56px; margin-bottom: 8px; }
+    h1, h2 { margin: 6px 0; }
+    p { color: var(--muted); line-height: 1.6; }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .dot {
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-dark);
+      background: transparent;
+    }
+    .dot.filled { background: var(--accent-dark); }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .key { background: #fff3c4; color: var(--text); }
+    .key:active { transform: scale(0.94); background: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--text);
+      padding: 13px 22px;
+      margin-top: 12px;
+    }
+    .btn-secondary {
+      background: #f1ead6;
+      color: var(--muted);
+      padding: 13px 18px;
+      margin-top: 12px;
+    }
+
+    .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .letter-box {
+      max-height: 310px;
+      overflow-y: auto;
+      text-align: left;
+      background: #fff9e6;
+      border: 1.5px solid #f3dfa2;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 14px 0;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    .hint { font-size: 12.5px; margin-top: 14px; color: var(--muted); }
+    .error { color: #c0392b; font-size: 13px; min-height: 20px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <button class="music-btn" id="musicBtn" type="button" onclick="toggleMusic()">🔇 Musik: Off</button>
+  <div class="particles" id="particles"></div>
+
+  <!-- 1. Lock Screen -->
+  <section class="screen active" id="s1">
+    <div class="sticker">🐥💛</div>
+    <h2>hallo sayanggg!!</h2>
+    <p>ada kejutan nihh, coba masukin passwordnya dulu</p>
+    <div class="dots" id="dots"></div>
+    <div class="keypad" id="keypad"></div>
+    <div class="error" id="pinError"></div>
+    <div class="hint">clue: tanggal spesial kitaa (0730)</div>
+  </section>
+
+  <!-- 2. Unlocked -->
+  <section class="screen" id="s2">
+    <div class="sticker">🎉✨</div>
+    <h2>WAAAAA!! berhasil dibukaaa</h2>
+    <p>ternyata kamu masih inget passwordnya hihi</p>
+    <button class="btn-primary" onclick="playMusic(); go('s3')">tap disini sayang 🤍</button>
+  </section>
+
+  <!-- 3. Interactive Question -->
+  <section class="screen" id="s3">
+    <div class="sticker">🥺💛</div>
+    <h2>udah siap masuk ke tahun yang baru bareng aku??</h2>
+    <div class="row">
+      <button class="btn-primary" onclick="playMusic(); go('s4')">OF COURSEEEE!!</button>
+      <button class="btn-secondary" id="dodgeBtn" onmouseover="dodge()" onclick="dodge()">hmm pikir-pikir dulu</button>
+    </div>
+  </section>
+
+  <!-- 4. Teaser -->
+  <section class="screen" id="s4">
+    <div class="sticker">🛁🐥</div>
+    <h2>YEAYYYY!!</h2>
+    <p>makasih udah mau buka kejutan kecil dari aku. ada pesan spesial buat manusia favorit akuuu.</p>
+    <button class="btn-primary" onclick="playMusic(); go('s5')">GASSS BUKA!! 🤍</button>
+  </section>
+
+  <!-- 5. Letter -->
+  <section class="screen" id="s5">
+    <h2>HAPPY NEW YEAR 2027!!</h2>
+    <div class="letter-box">
+      <p><strong>selamat tahun baru sayangku</strong></p>
+      <p>hiiii sayanggg, selamat tahun baru yaaa!! akhirnya kita sampai juga di tahun yang baru. sebelum semuanya mulai sibuk lagi, aku mau nyempetin buat bilang sesuatu ke manusia paling spesial yang aku punya. iyaaa, kamuuu!!</p>
+      <p>pertama-tama, makasih banyak yaa udah hadir di hidup aku. makasih udah jadi bagian dari hari-hari aku, udah mau dengerin cerita random aku, nemenin aku, ngadepin sifat aku yang kadang ngeselin, dan tetep bertahan sama aku sampai sekarang. mungkin buat orang lain hal-hal itu sederhana, tapi buat aku semuanya berarti banget.</p>
+      <p>jujur ya sayang, aku seneng banget bisa kenal syng. dari sekian banyak orang yang mungkin cuma lewat di hidup aku, ternyata ada kamu yang berhasil jadi seseorang yang punya tempat spesial di hati aku. kinda crazy. right? hihiii</p>
+      <p>di tahun yang baru ini aku punya banyak harapan buat kita. aku pengen kita jadi lebih dewasa, lebih sabar, lebih terbuka, dan pastinya lebih ngerti satu sama lain. kalau ada masalah, semoga kita bisa ngobrol baik-baik, bukan malah saling diem atau menjauh.</p>
+      <p>aku mau kita sama-sama belajar buat mempertahankan sesuatu yang udah kita bangun bareng.</p>
+      <p>aku juga berharap semoga tahun ini jadi tahun yang baik buat syng. semoga semua hal yang lagi syng perjuangin bisa pelan-pelan tercapai. semoga langkah syng selalu dimudahkan, rezeki syng dilancarkan, kesehatan syng dijaga, dan semua doa yang selama ini syng simpan bisa menemukan jalannya buat terkabul. jangan terlalu keras sama diri sendiri yaa, sayang. Syng juga berhak istirahat dan bahagia.</p>
+      <p>kalau nanti ada hari-hari yang berat, please remember that you are not alone(syng tidak sendiri) syng punya aku yang siap dengerin cerita syng, nemenin syng, dan jadi tempat syng pulang ketika dunia lagi terasa capek. Syng nggak harus selalu keliatan kuat di depan aku. kalau capek, cerita aja. kalau sedih, nggak apa-apa buat nangis. aku pengen syng bisa jadi diri sendiri ketika sama aku.</p>
+      <p>satu hal lagi yang pengen aku bilang, semoga di tahun ini kita punya lebih banyak kesempatan buat ketemu, bikin kenangan baru, pergi ke tempat-tempat lucu, foto bareng, ketawa sampai lupa waktu, dan melakukan banyak hal sederhana yang nantinya bakal kita rindukan. pokoknya aku mau lebih banyak cerita tentang kitaaa!!</p>
+      <p>aku memang nggak bisa janji kalau semuanya bakal selalu indah. pasti ada hari ketika kita beda pendapat, ada salah paham, atau mungkin saling bikin kecewa. tapi aku mau kita selalu punya alasan buat memperbaiki semuanya. bukan tentang siapa yang paling benar, tapi tentang gimana caranya kita tetap saling memilih dan saling menghargai.</p>
+      <p>thank you for being my favorite person. thank you for making ordinary days feel a little more special. aku harap kamu nggak pernah ngerasa kalau kehadiran kamu itu biasa aja buat aku, karena honestly, having you is one of my favorite things in life.</p>
+      <p>so, let's start this new chapter together, shall we? semoga di 2027 ini kita masih bisa saling menggenggam, saling support, saling sayang. dan menciptakan banyak cerita yang bisa kita kenang nanti.</p>
+      <p>sekali lagi, HAPPY NEW YEAR, MY LOVE!! semoga tahun ini lebih banyak bahagianya. lebih sedikit nangisnya, lebih banyak ketawanya, dan semoga aku masih jadi salah satu alasan kamu tersenyum setiap hari. hehe, agak narsis dikit gapapaa kan?</p>
+      <p>i love you, more than these words can explain. jangan bosen-bosen sama aku yaaa. let's make 2027 our beautiful chapter!!</p>
+      <p>stay healthy, stay happy, and stay with me. love youuu so muchhhh, sayangggg!!</p>
+    </div>
+    <button class="btn-primary" onclick="playMusic(); go('s6')">next surprise 🤍</button>
+  </section>
+
+  <!-- 6. Closing -->
+  <section class="screen" id="s6">
+    <div class="sticker">💛✨</div>
+    <h2>LET'S MAKE 2027 UNFORGETTABLE!!</h2>
+    <p>tahun baru, cerita baru, tapi orang favorit aku tetap kamu.</p>
+    <button class="btn-secondary" onclick="resetAll()">replay 🤍</button>
+  </section>
+
+  <audio id="bgm" src="lagu.mp3" loop preload="auto"></audio>
+
+  <script>
+    const PIN = "0730";
+    let input = "";
+
+    const dotsEl = document.getElementById("dots");
+    const keypadEl = document.getElementById("keypad");
+    const errEl = document.getElementById("pinError");
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+
+    function updateMusicBtn() {
+      if (!bgm) return;
+      musicBtn.textContent = bgm.paused ? "🔇 Musik: Off" : "🔊 Musik: On";
+    }
+
+    function playMusic() {
+      if (!bgm) return;
+      bgm.play().then(updateMusicBtn).catch(updateMusicBtn);
+    }
+
+    function toggleMusic() {
+      if (!bgm) return;
+      if (bgm.paused) {
+        bgm.play().then(updateMusicBtn).catch(updateMusicBtn);
+      } else {
+        bgm.pause();
+        updateMusicBtn();
+      }
+    }
+
+    function renderDots() {
+      dotsEl.innerHTML = "";
+      for (let i = 0; i < PIN.length; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (i < input.length ? " filled" : "");
+        dotsEl.appendChild(d);
+      }
+    }
+
+    const keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+    keys.forEach(k => {
+      const btn = document.createElement("button");
+      btn.className = "key";
+      btn.textContent = k;
+      btn.onclick = () => {
+        errEl.textContent = "";
+        if (k === "C") input = "";
+        else if (k === "⌫") input = input.slice(0, -1);
+        else if (input.length < PIN.length) input += k;
+        renderDots();
+
+        if (input.length === PIN.length) {
+          if (input === PIN) {
+            playMusic();
+            setTimeout(() => go("s2"), 220);
+          } else {
+            errEl.textContent = "passwordnya belum tepat nih, coba lagi ya!";
+            setTimeout(() => { input = ""; renderDots(); }, 450);
+          }
+        }
+      };
+      keypadEl.appendChild(btn);
+    });
+    renderDots();
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function dodge() {
+      const btn = document.getElementById("dodgeBtn");
+      const x = (Math.random() * 140) - 70;
+      const y = (Math.random() * 90) - 30;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function resetAll() {
+      input = "";
+      renderDots();
+      document.getElementById("dodgeBtn").style.transform = "";
+      go("s1");
+    }
+
+    const icons = ["💛", "✨", "🤍", "🎀"];
+    const pContainer = document.getElementById("particles");
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement("div");
+      el.className = "particle";
+      el.textContent = icons[i % icons.length];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = (6 + Math.random() * 7) + "s";
+      el.style.animationDelay = (Math.random() * 6) + "s";
+      pContainer.appendChild(el);
+    }
+
+    if (bgm) {
+      bgm.addEventListener("play", updateMusicBtn);
+      bgm.addEventListener("pause", updateMusicBtn);
+    }
+    updateMusicBtn();
+  </script>
+</body>
+</html>
